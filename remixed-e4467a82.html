@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SocietyPro — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f4f1ec; --surface: #ffffff; --card: #faf8f5; --border: #e2ddd6;
+  --ink: #1c1a17; --ink2: #5c5449; --ink3: #9c9389; --accent: #c8622a;
+  --accent-light: #f5ede6; --owner: #2a6e4a; --owner-bg: #e6f2ec;
+  --tenant: #1a4fa8; --tenant-bg: #e6eef9; --empty: #6b5e4e; --empty-bg: #f0ebe4;
+  --admin: #7c2da8; --admin-bg: #f3eafa; --radius: 12px;
+  --shadow: 0 2px 16px rgba(28,26,23,0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; }
+
+/* LOGIN */
+#loginPage {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #1c1a17 0%, #3a2e24 50%, #1c1a17 100%); padding: 20px;
+}
+.login-box { background: var(--surface); border-radius: 20px; box-shadow: 0 32px 80px rgba(0,0,0,0.35); width: 100%; max-width: 420px; overflow: hidden; }
+.login-header { background: var(--ink); padding: 32px 36px 24px; text-align: center; }
+.login-logo { font-family: 'DM Serif Display', serif; font-size: 2rem; color: #fff; }
+.login-logo span { color: #e8a87c; }
+.login-tagline { color: #9c9389; font-size: 0.82rem; margin-top: 4px; }
+.role-switcher { display: flex; margin: 22px 26px 0; background: var(--bg); border-radius: 10px; padding: 3px; gap: 3px; }
+.role-btn { flex: 1; padding: 9px 0; border-radius: 8px; border: none; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.15s; color: var(--ink3); background: transparent; }
+.role-btn.active.admin-role { background: var(--admin); color: #fff; }
+.role-btn.active.society-role { background: var(--accent); color: #fff; }
+.login-body { padding: 18px 26px 26px; }
+.role-label { text-align: center; font-size: 0.74rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 16px; padding: 5px 14px; border-radius: 20px; display: inline-block; margin-left: 50%; transform: translateX(-50%); }
+.role-label.admin { background: var(--admin-bg); color: var(--admin); }
+.role-label.society { background: var(--accent-light); color: var(--accent); }
+.fg { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+.fg label { font-size: 0.8rem; font-weight: 500; color: var(--ink2); }
+.fg input { padding: 10px 13px; border: 1.5px solid var(--border); border-radius: 9px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; color: var(--ink); background: var(--bg); outline: none; transition: border-color 0.13s; }
+.fg input:focus { border-color: var(--accent); background: #fff; }
+.login-btn { width: 100%; padding: 12px; border-radius: 9px; border: none; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 600; cursor: pointer; color: #fff; margin-top: 4px; transition: all 0.15s; }
+.login-btn.admin-btn { background: var(--admin); }
+.login-btn.admin-btn:hover { filter: brightness(1.1); }
+.login-btn.society-btn { background: var(--accent); }
+.login-btn.society-btn:hover { background: #b0561f; }
+.login-error { color: #c0392b; font-size: 0.82rem; text-align: center; margin-top: 10px; background: #fef0ee; border-radius: 8px; padding: 8px 12px; display: none; }
+.login-hint { margin-top: 14px; padding: 11px 13px; background: var(--card); border-radius: 8px; border: 1px solid var(--border); font-size: 0.78rem; color: var(--ink3); line-height: 1.7; }
+.login-hint b { color: var(--ink2); }
+
+/* APP */
+#appPage { display: none; }
+header { background: var(--ink); color: #fff; padding: 13px 26px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 12px rgba(0,0,0,0.18); }
+.logo { font-family: 'DM Serif Display', serif; font-size: 1.4rem; }
+.logo span { color: #e8a87c; }
+.hdr-stats { display: flex; gap: 8px; }
+.stat-pill { background: rgba(255,255,255,0.1); border-radius: 20px; padding: 4px 11px; font-size: 0.77rem; color: #ccc; }
+.stat-pill b { color: #fff; }
+.hdr-right { display: flex; gap: 9px; align-items: center; }
+.user-badge { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.08); border-radius: 20px; padding: 5px 13px 5px 7px; font-size: 0.81rem; }
+.u-avatar { width: 27px; height: 27px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; }
+.u-avatar.admin { background: var(--admin); }
+.u-avatar.society { background: var(--accent); }
+.logout-btn { background: rgba(255,255,255,0.1); border: none; border-radius: 7px; color: #ccc; padding: 6px 11px; font-size: 0.79rem; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.13s; }
+.logout-btn:hover { background: rgba(255,255,255,0.18); color: #fff; }
+
+.nav-tabs { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 26px; display: flex; }
+.nav-tab { padding: 11px 18px; font-size: 0.875rem; font-weight: 500; cursor: pointer; color: var(--ink3); border-bottom: 2.5px solid transparent; transition: all 0.13s; background: none; border-left: none; border-right: none; border-top: none; }
+.nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+.view-banner { background: var(--tenant-bg); border-bottom: 1px solid #c5d8f5; padding: 7px 26px; font-size: 0.81rem; color: var(--tenant); }
+
+.container { max-width: 1280px; margin: 0 auto; padding: 22px 22px; }
+.toolbar { display: flex; gap: 11px; align-items: center; flex-wrap: wrap; margin-bottom: 20px; }
+.toolbar h2 { font-family: 'DM Serif Display', serif; font-size: 1.45rem; flex: 1; }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 17px; border-radius: 8px; border: none; font-family: 'DM Sans', sans-serif; font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: all 0.15s; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #b0561f; }
+.btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--ink2); }
+.btn-outline:hover { background: var(--surface); }
+.btn-purple { background: var(--admin); color: #fff; }
+.btn-purple:hover { filter: brightness(1.1); }
+.search-box { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 8px; padding: 7px 13px; min-width: 200px; }
+.search-box input { border: none; outline: none; font-size: 0.875rem; color: var(--ink); background: transparent; width: 100%; }
+.filter-tabs { display: flex; gap: 3px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 8px; padding: 3px; }
+.filter-tab { padding: 5px 11px; border-radius: 6px; border: none; background: transparent; font-size: 0.79rem; font-weight: 500; cursor: pointer; color: var(--ink2); transition: all 0.15s; }
+.filter-tab.active { background: var(--ink); color: #fff; }
+
+.flats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 16px; }
+.flat-card { background: var(--surface); border-radius: var(--radius); border: 1.5px solid var(--border); box-shadow: var(--shadow); overflow: hidden; transition: transform 0.15s, box-shadow 0.15s; }
+.flat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(28,26,23,0.12); }
+.flat-card-header { padding: 14px 17px 11px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+.flat-number { font-family: 'DM Serif Display', serif; font-size: 1.2rem; }
+.flat-sub { font-size: 0.72rem; color: var(--ink3); margin-top: 1px; }
+.status-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.status-badge.owner { background: var(--owner-bg); color: var(--owner); }
+.status-badge.tenant { background: var(--tenant-bg); color: var(--tenant); }
+.status-badge.empty { background: var(--empty-bg); color: var(--empty); }
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.flat-card-body { padding: 12px 17px; }
+.info-row { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 8px; }
+.info-row:last-child { margin-bottom: 0; }
+.info-icon { font-size: 0.84rem; margin-top: 1px; flex-shrink: 0; }
+.info-label { font-size: 0.69rem; color: var(--ink3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; }
+.info-value { font-size: 0.845rem; color: var(--ink); font-weight: 500; }
+.flat-card-footer { padding: 9px 17px; background: var(--card); display: flex; gap: 7px; border-top: 1px solid var(--border); }
+.card-btn { flex: 1; padding: 6px 0; border-radius: 6px; border: 1.5px solid var(--border); background: transparent; font-size: 0.77rem; font-weight: 500; cursor: pointer; color: var(--ink2); transition: all 0.13s; }
+.card-btn:hover { background: var(--bg); border-color: var(--ink3); color: var(--ink); }
+.card-btn.danger:hover { background: #fef0ee; border-color: #e07060; color: #c0392b; }
+
+/* MODAL */
+.overlay { position: fixed; inset: 0; background: rgba(28,26,23,0.45); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.overlay.open { opacity: 1; pointer-events: all; }
+.modal { background: var(--surface); border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.22); width: 100%; max-width: 555px; max-height: 90vh; overflow-y: auto; transform: translateY(16px); transition: transform 0.2s; }
+.overlay.open .modal { transform: translateY(0); }
+.modal-sm { max-width: 420px; }
+.modal-header { padding: 19px 23px 13px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: var(--surface); z-index: 1; }
+.modal-title { font-family: 'DM Serif Display', serif; font-size: 1.18rem; }
+.modal-close { background: var(--bg); border: none; border-radius: 50%; width: 29px; height: 29px; cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; color: var(--ink2); }
+.modal-body { padding: 19px 23px; }
+.modal-footer { padding: 13px 23px; border-top: 1px solid var(--border); display: flex; gap: 9px; justify-content: flex-end; }
+
+.form-section { margin-bottom: 19px; }
+.form-section-title { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--ink3); margin-bottom: 10px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-group { display: flex; flex-direction: column; gap: 4px; }
+.form-group.full { grid-column: 1/-1; }
+label { font-size: 0.78rem; font-weight: 500; color: var(--ink2); }
+input, select, textarea { padding: 8px 11px; border: 1.5px solid var(--border); border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.875rem; color: var(--ink); background: var(--bg); transition: border-color 0.13s; outline: none; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); background: #fff; }
+input[readonly] { opacity: 0.6; cursor: not-allowed; }
+textarea { resize: vertical; min-height: 62px; }
+.radio-group { display: flex; gap: 8px; }
+.radio-option { flex: 1; padding: 8px 9px; border-radius: 8px; border: 1.5px solid var(--border); cursor: pointer; text-align: center; font-size: 0.79rem; font-weight: 500; transition: all 0.13s; background: var(--bg); color: var(--ink2); user-select: none; }
+.radio-option.selected.owner { border-color: var(--owner); background: var(--owner-bg); color: var(--owner); }
+.radio-option.selected.tenant { border-color: var(--tenant); background: var(--tenant-bg); color: var(--tenant); }
+.radio-option.selected.empty { border-color: var(--empty); background: var(--empty-bg); color: var(--empty); }
+.radio-option.ro-disabled { pointer-events: none; opacity: 0.5; }
+.tenant-section { display: none; }
+.tenant-section.visible { display: block; }
+.modal-tabs { display: flex; border-bottom: 1px solid var(--border); margin: -3px -23px 16px; padding: 0 23px; }
+.modal-tab { padding: 9px 15px; font-size: 0.845rem; font-weight: 500; cursor: pointer; color: var(--ink3); border-bottom: 2.5px solid transparent; transition: all 0.13s; background: none; border-left: none; border-right: none; border-top: none; }
+.modal-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.history-list { display: flex; flex-direction: column; gap: 9px; }
+.history-item { display: flex; gap: 11px; align-items: flex-start; padding: 10px 12px; background: var(--card); border-radius: 9px; border: 1px solid var(--border); }
+.h-icon { font-size: 0.95rem; flex-shrink: 0; margin-top: 2px; }
+.h-date { font-size: 0.72rem; color: var(--ink3); font-weight: 500; }
+.h-name { font-size: 0.845rem; color: var(--ink); font-weight: 500; }
+.h-note { font-size: 0.77rem; color: var(--ink2); }
+.no-data { text-align: center; color: var(--ink3); font-size: 0.875rem; padding: 22px 0; }
+
+/* USERS */
+.users-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 15px; }
+.user-card { background: var(--surface); border-radius: var(--radius); border: 1.5px solid var(--border); box-shadow: var(--shadow); overflow: hidden; }
+.user-card-header { padding: 15px 17px 12px; display: flex; align-items: center; gap: 13px; border-bottom: 1px solid var(--border); }
+.uc-avatar { width: 42px; height: 42px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; font-weight: 700; color: #fff; flex-shrink: 0; }
+.uc-avatar.admin { background: var(--admin); }
+.uc-avatar.society { background: var(--accent); }
+.uc-name { font-weight: 600; font-size: 0.92rem; }
+.uc-role { font-size: 0.71rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; padding: 2px 8px; border-radius: 10px; display: inline-block; margin-top: 3px; }
+.uc-role.admin { background: var(--admin-bg); color: var(--admin); }
+.uc-role.society { background: var(--accent-light); color: var(--accent); }
+.user-card-body { padding: 12px 17px; }
+.user-card-footer { padding: 8px 17px; background: var(--card); display: flex; gap: 7px; border-top: 1px solid var(--border); }
+
+.empty-state { text-align: center; padding: 56px 20px; color: var(--ink3); }
+.empty-state .icon { font-size: 2.8rem; margin-bottom: 11px; }
+.form-error { color: #c0392b; font-size: 0.81rem; background: #fef0ee; border-radius: 7px; padding: 7px 11px; margin-top: 9px; display: none; }
+
+@media(max-width:600px){
+  .form-grid{grid-template-columns:1fr;}
+  .form-group.full{grid-column:1;}
+  .hdr-stats{display:none;}
+  .toolbar{flex-direction:column;align-items:stretch;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage">
+  <div class="login-box">
+    <div class="login-header">
+      <div class="login-logo">Society<span>Pro</span></div>
+      <div class="login-tagline">Flat & Society Management System</div>
+    </div>
+    <div class="role-switcher">
+      <button class="role-btn active admin-role" id="roleAdminBtn" onclick="switchRole('admin')">🛡️ Admin</button>
+      <button class="role-btn society-role" id="roleSocietyBtn" onclick="switchRole('society')">🏢 Society</button>
+    </div>
+    <div class="login-body">
+      <div id="lbl-admin" class="role-label admin">Admin Login</div>
+      <div id="lbl-society" class="role-label society" style="display:none">Society Login</div>
+      <div class="fg"><label>User ID</label><input type="text" id="loginUser" placeholder="Enter your user ID" autocomplete="username"></div>
+      <div class="fg"><label>Password</label><input type="password" id="loginPass" placeholder="Enter your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="login-btn admin-btn" id="loginBtn" onclick="doLogin()">Login as Admin</button>
+      <div class="login-error" id="loginError">Invalid User ID or Password. Please try again.</div>
+      <div class="login-hint">
+        <b>Admin:</b> admin / admin123<br>
+        <b>Society:</b> society / society123
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="appPage">
+  <header>
+    <div class="logo">Society<span>Pro</span></div>
+    <div class="hdr-stats">
+      <div class="stat-pill">Total: <b id="hdr-total">0</b></div>
+      <div class="stat-pill">Owner: <b id="hdr-owner">0</b></div>
+      <div class="stat-pill">Tenant: <b id="hdr-tenant">0</b></div>
+      <div class="stat-pill">Empty: <b id="hdr-empty">0</b></div>
+    </div>
+    <div class="hdr-right">
+      <div class="user-badge">
+        <div class="u-avatar" id="uAvatar"></div>
+        <span id="uName"></span>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">↩ Logout</button>
+    </div>
+  </header>
+
+  <div class="nav-tabs" id="adminNav" style="display:none">
+    <button class="nav-tab active" onclick="showPage('flats',this)">🏠 Flats</button>
+    <button class="nav-tab" onclick="showPage('users',this)">👥 User Management</button>
+  </div>
+  <div class="view-banner" id="societyBanner" style="display:none">
+    ℹ️ You are logged in as <b>Society User</b> — view-only access. Contact admin to make changes.
+  </div>
+
+  <!-- FLATS PAGE -->
+  <div id="flatsPage">
+    <div class="container">
+      <div class="toolbar">
+        <h2>Flat Management</h2>
+        <div class="search-box"><span>🔍</span><input type="text" id="searchInput" placeholder="Search flat, owner, phone…" oninput="renderFlats()"></div>
+        <div class="filter-tabs">
+          <button class="filter-tab active" onclick="setFilter('all',this)">All</button>
+          <button class="filter-tab" onclick="setFilter('owner',this)">Owner</button>
+          <button class="filter-tab" onclick="setFilter('tenant',this)">Tenant</button>
+          <button class="filter-tab" onclick="setFilter('empty',this)">Empty</button>
+        </div>
+        <button class="btn btn-primary" id="addFlatBtn" onclick="openAddModal()" style="display:none">＋ Add Flat</button>
+      </div>
+      <div class="flats-grid" id="flatsGrid"></div>
+      <div class="empty-state" id="emptyState" style="display:none"><div class="icon">🏢</div><p>No flats found.</p></div>
+    </div>
+  </div>
+
+  <!-- USERS PAGE -->
+  <div id="usersPage" style="display:none">
+    <div class="container">
+      <div class="toolbar">
+        <h2>User Management</h2>
+        <button class="btn btn-purple" onclick="openAddUserModal()">＋ Add User</button>
+      </div>
+      <div class="users-grid" id="usersGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FLAT MODAL -->
+<div class="overlay" id="mainOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Add New Flat</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-tabs">
+        <button class="modal-tab active" onclick="switchTab('details',this)">Flat Details</button>
+        <button class="modal-tab" onclick="switchTab('history',this)">Tenant History</button>
+      </div>
+      <div id="tabDetails">
+        <div class="form-section">
+          <div class="form-section-title">Flat Status</div>
+          <div class="radio-group">
+            <div class="radio-option owner selected" id="rb-owner" onclick="selectStatus('owner')">🏠 Owner</div>
+            <div class="radio-option tenant" id="rb-tenant" onclick="selectStatus('tenant')">👤 Tenant</div>
+            <div class="radio-option empty" id="rb-empty" onclick="selectStatus('empty')">🔲 Empty</div>
+          </div>
+          <input type="hidden" id="flatStatus" value="owner">
+        </div>
+        <div class="form-section">
+          <div class="form-section-title">Flat Information</div>
+          <div class="form-grid">
+            <div class="form-group"><label>Flat Number *</label><input type="text" id="flatNumber" placeholder="e.g. A-101"></div>
+            <div class="form-group"><label>Floor</label><input type="text" id="flatFloor" placeholder="e.g. 1st Floor"></div>
+            <div class="form-group"><label>Type</label><select id="flatType"><option>1BHK</option><option>2BHK</option><option>3BHK</option><option>Studio</option><option>Penthouse</option></select></div>
+            <div class="form-group"><label>Area (sq ft)</label><input type="number" id="flatArea" placeholder="e.g. 850"></div>
+          </div>
+        </div>
+        <div class="form-section">
+          <div class="form-section-title">Owner Details</div>
+          <div class="form-grid">
+            <div class="form-group"><label>Owner Name *</label><input type="text" id="ownerName" placeholder="Full name"></div>
+            <div class="form-group"><label>Phone</label><input type="tel" id="ownerPhone" placeholder="Mobile number"></div>
+            <div class="form-group"><label>Email</label><input type="email" id="ownerEmail" placeholder="Email address"></div>
+            <div class="form-group"><label>Aadhar / ID No.</label><input type="text" id="ownerAadhar" placeholder="ID number"></div>
+            <div class="form-group full"><label>Permanent Address</label><textarea id="ownerAddress" placeholder="Permanent address"></textarea></div>
+          </div>
+        </div>
+        <div class="form-section tenant-section" id="tenantSection">
+          <div class="form-section-title">Current Tenant Details</div>
+          <div class="form-grid">
+            <div class="form-group"><label>Tenant Name *</label><input type="text" id="tenantName" placeholder="Full name"></div>
+            <div class="form-group"><label>Phone</label><input type="tel" id="tenantPhone" placeholder="Mobile number"></div>
+            <div class="form-group"><label>Email</label><input type="email" id="tenantEmail" placeholder="Email address"></div>
+            <div class="form-group"><label>Aadhar / ID No.</label><input type="text" id="tenantAadhar" placeholder="ID number"></div>
+            <div class="form-group"><label>Lease Start Date</label><input type="date" id="tenantStart"></div>
+            <div class="form-group"><label>Lease End Date</label><input type="date" id="tenantEnd"></div>
+            <div class="form-group"><label>Monthly Rent (₹)</label><input type="number" id="tenantRent" placeholder="e.g. 15000"></div>
+            <div class="form-group"><label>No. of Members</label><input type="number" id="tenantMembers" placeholder="e.g. 3"></div>
+            <div class="form-group full"><label>Permanent Address</label><textarea id="tenantAddress" placeholder="Tenant's permanent address"></textarea></div>
+          </div>
+        </div>
+      </div>
+      <div id="tabHistory" style="display:none">
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="saveFlatBtn" onclick="saveFlat()">Save Flat</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT USER MODAL -->
+<div class="overlay" id="userOverlay" onclick="if(event.target===this)closeUserModal()">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <div class="modal-title" id="userModalTitle">Add New User</div>
+      <button class="modal-close" onclick="closeUserModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-section">
+        <div class="form-section-title">User Details</div>
+        <div class="form-grid">
+          <div class="form-group"><label>Display Name *</label><input type="text" id="uDisplayName" placeholder="e.g. Ravi Admin"></div>
+          <div class="form-group"><label>Role *</label><select id="uRole"><option value="admin">Admin</option><option value="society">Society</option></select></div>
+          <div class="form-group"><label>User ID *</label><input type="text" id="uUserId" placeholder="Login username"></div>
+          <div class="form-group"><label>Password *</label><input type="password" id="uPassword" placeholder="Set password"></div>
+        </div>
+        <div class="form-error" id="userFormError"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeUserModal()">Cancel</button>
+      <button class="btn btn-purple" onclick="saveUser()">Save User</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHANGE PASSWORD MODAL -->
+<div class="overlay" id="pwdOverlay" onclick="if(event.target===this)closePwdModal()">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <div class="modal-title">Change Password</div>
+      <button class="modal-close" onclick="closePwdModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:0.84rem;color:var(--ink2);margin-bottom:14px">Changing password for: <b id="pwdUserLabel"></b></p>
+      <div class="fg" style="margin-bottom:12px"><label>New Password *</label><input type="password" id="newPwd" placeholder="New password"></div>
+      <div class="fg"><label>Confirm Password *</label><input type="password" id="confirmPwd" placeholder="Repeat password"></div>
+      <div class="form-error" id="pwdError"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closePwdModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="savePassword()">Update Password</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== AUTH ===== */
+let users = JSON.parse(localStorage.getItem('spUsers') || 'null');
+if (!users) {
+  users = [
+    { id: 'admin', password: 'admin123', role: 'admin', displayName: 'Administrator' },
+    { id: 'society', password: 'society123', role: 'society', displayName: 'Society Office' }
+  ];
+  localStorage.setItem('spUsers', JSON.stringify(users));
+}
+let currentUser = null;
+let loginRole = 'admin';
+let pwdTargetId = null;
+
+function switchRole(role) {
+  loginRole = role;
+  document.getElementById('roleAdminBtn').className = 'role-btn' + (role === 'admin' ? ' active admin-role' : '');
+  document.getElementById('roleSocietyBtn').className = 'role-btn' + (role === 'society' ? ' active society-role' : '');
+  document.getElementById('lbl-admin').style.display = role === 'admin' ? '' : 'none';
+  document.getElementById('lbl-society').style.display = role === 'society' ? '' : 'none';
+  document.getElementById('loginBtn').className = 'login-btn ' + (role === 'admin' ? 'admin-btn' : 'society-btn');
+  document.getElementById('loginBtn').textContent = role === 'admin' ? 'Login as Admin' : 'Login as Society';
+  document.getElementById('loginError').style.display = 'none';
+}
+
+function doLogin() {
+  const uid = document.getElementById('loginUser').value.trim();
+  const pwd = document.getElementById('loginPass').value;
+  const user = users.find(u => u.id === uid && u.password === pwd && u.role === loginRole);
+  if (!user) { document.getElementById('loginError').style.display = 'block'; return; }
+  currentUser = user;
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('appPage').style.display = 'block';
+  const av = document.getElementById('uAvatar');
+  av.textContent = user.displayName.charAt(0).toUpperCase();
+  av.className = 'u-avatar ' + user.role;
+  document.getElementById('uName').textContent = user.displayName + ' (' + (user.role === 'admin' ? 'Admin' : 'Society') + ')';
+  const isAdmin = user.role === 'admin';
+  document.getElementById('adminNav').style.display = isAdmin ? 'flex' : 'none';
+  document.getElementById('addFlatBtn').style.display = isAdmin ? '' : 'none';
+  document.getElementById('societyBanner').style.display = isAdmin ? 'none' : 'flex';
+  showPage('flats', document.querySelector('.nav-tab'));
+  renderFlats();
+}
+
+function doLogout() {
+  currentUser = null;
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('appPage').style.display = 'none';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginError').style.display = 'none';
+}
+
+/* ===== PAGES ===== */
+function showPage(page, el) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.getElementById('flatsPage').style.display = page === 'flats' ? 'block' : 'none';
+  document.getElementById('usersPage').style.display = page === 'users' ? 'block' : 'none';
+  if (page === 'users') renderUsers();
+}
+
+/* ===== FLATS DATA ===== */
+let flats = JSON.parse(localStorage.getItem('societyFlats') || '[]');
+let editingId = null;
+let currentFilter = 'all';
+
+if (flats.length === 0) {
+  flats = [
+    { id: 1, number: 'A-101', floor: '1st Floor', type: '2BHK', area: '950', status: 'owner',
+      ownerName: 'Ramesh Patel', ownerPhone: '9876543210', ownerEmail: 'ramesh@email.com', ownerAadhar: 'XXXX-1234', ownerAddress: 'Same as flat',
+      tenantName: '', tenantPhone: '', tenantEmail: '', tenantAadhar: '', tenantStart: '', tenantEnd: '', tenantRent: '', tenantMembers: '', tenantAddress: '',
+      history: [{ date: '2020-01-01', type: 'owner', name: 'Ramesh Patel', note: 'Owner moved in' }] },
+    { id: 2, number: 'A-102', floor: '1st Floor', type: '1BHK', area: '600', status: 'tenant',
+      ownerName: 'Suresh Mehta', ownerPhone: '9123456789', ownerEmail: 'suresh@email.com', ownerAadhar: 'XXXX-5678', ownerAddress: 'Mumbai, MH',
+      tenantName: 'Ankit Sharma', tenantPhone: '9000011111', tenantEmail: 'ankit@mail.com', tenantAadhar: 'YYYY-4321', tenantStart: '2024-01-01', tenantEnd: '2024-12-31', tenantRent: '12000', tenantMembers: '2', tenantAddress: 'Rajasthan',
+      history: [
+        { date: '2022-06-01', type: 'tenant', name: 'Vikram Singh', note: 'Lease: Jun 2022 – May 2023, ₹10,000/mo' },
+        { date: '2023-06-01', type: 'empty', name: '—', note: 'Flat vacant' },
+        { date: '2024-01-01', type: 'tenant', name: 'Ankit Sharma', note: 'Lease: Jan 2024 – Dec 2024, ₹12,000/mo' }
+      ] },
+    { id: 3, number: 'B-201', floor: '2nd Floor', type: '3BHK', area: '1200', status: 'empty',
+      ownerName: 'Priya Joshi', ownerPhone: '9988776655', ownerEmail: '', ownerAadhar: '', ownerAddress: 'Pune, MH',
+      tenantName: '', tenantPhone: '', tenantEmail: '', tenantAadhar: '', tenantStart: '', tenantEnd: '', tenantRent: '', tenantMembers: '', tenantAddress: '',
+      history: [{ date: '2023-08-01', type: 'empty', name: '—', note: 'Flat currently vacant' }] }
+  ];
+  localStorage.setItem('societyFlats', JSON.stringify(flats));
+}
+
+function saveFlats() { localStorage.setItem('societyFlats', JSON.stringify(flats)); updateHeader(); }
+
+function updateHeader() {
+  document.getElementById('hdr-total').textContent = flats.length;
+  document.getElementById('hdr-owner').textContent = flats.filter(f => f.status === 'owner').length;
+  document.getElementById('hdr-tenant').textContent = flats.filter(f => f.status === 'tenant').length;
+  document.getElementById('hdr-empty').textContent = flats.filter(f => f.status === 'empty').length;
+}
+
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderFlats();
+}
+
+function renderFlats() {
+  const q = (document.getElementById('searchInput').value || '').toLowerCase();
+  const filtered = flats.filter(f => {
+    const mf = currentFilter === 'all' || f.status === currentFilter;
+    const ms = !q || f.number.toLowerCase().includes(q) || f.ownerName.toLowerCase().includes(q) ||
+      (f.ownerPhone || '').includes(q) || ((f.tenantName || '').toLowerCase().includes(q));
+    return mf && ms;
+  });
+  const grid = document.getElementById('flatsGrid');
+  const emptyEl = document.getElementById('emptyState');
+  grid.innerHTML = '';
+  if (!filtered.length) { emptyEl.style.display = 'block'; updateHeader(); return; }
+  emptyEl.style.display = 'none';
+  const isAdmin = currentUser && currentUser.role === 'admin';
+
+  filtered.forEach(flat => {
+    const card = document.createElement('div');
+    card.className = 'flat-card';
+    card.innerHTML = `
+      <div class="flat-card-header">
+        <div><div class="flat-number">${flat.number}</div><div class="flat-sub">${flat.floor || ''} · ${flat.type || ''}${flat.area ? ' · ' + flat.area + ' sq ft' : ''}</div></div>
+        <span class="status-badge ${flat.status}"><span class="status-dot"></span>${flat.status.charAt(0).toUpperCase() + flat.status.slice(1)}</span>
+      </div>
+      <div class="flat-card-body">
+        <div class="info-row"><span class="info-icon">🏠</span><div><div class="info-label">Owner</div><div class="info-value">${flat.ownerName || '—'}</div></div></div>
+        <div class="info-row"><span class="info-icon">📞</span><div><div class="info-label">Owner Phone</div><div class="info-value">${flat.ownerPhone || '—'}</div></div></div>
+        ${flat.status === 'tenant' ? `
+        <div class="info-row"><span class="info-icon">👤</span><div><div class="info-label">Current Tenant</div><div class="info-value">${flat.tenantName || '—'}</div></div></div>
+        <div class="info-row"><span class="info-icon">💰</span><div><div class="info-label">Monthly Rent</div><div class="info-value">${flat.tenantRent ? '₹' + Number(flat.tenantRent).toLocaleString() : '—'}</div></div></div>` : ''}
+      </div>
+      <div class="flat-card-footer">
+        ${isAdmin
+          ? `<button class="card-btn" onclick="openEditModal(${flat.id},event)">✏️ Edit</button>
+             <button class="card-btn" onclick="openHistoryModal(${flat.id},event)">📋 History</button>
+             <button class="card-btn danger" onclick="deleteFlat(${flat.id},event)">🗑️</button>`
+          : `<button class="card-btn" onclick="openViewModal(${flat.id},event)">👁 View Details</button>
+             <button class="card-btn" onclick="openHistoryModal(${flat.id},event)">📋 History</button>`}
+      </div>`;
+    grid.appendChild(card);
+  });
+  updateHeader();
+}
+
+/* ===== FLAT MODAL ===== */
+function openAddModal() {
+  editingId = null;
+  document.getElementById('modalTitle').textContent = 'Add New Flat';
+  clearForm(); selectStatus('owner'); setFormReadonly(false);
+  document.getElementById('saveFlatBtn').style.display = '';
+  switchTab('details', document.querySelector('.modal-tab'));
+  document.getElementById('mainOverlay').classList.add('open');
+}
+
+function openEditModal(id, e) {
+  if (e) e.stopPropagation();
+  editingId = id;
+  const flat = flats.find(f => f.id === id);
+  document.getElementById('modalTitle').textContent = `Edit Flat ${flat.number}`;
+  fillForm(flat); setFormReadonly(false);
+  document.getElementById('saveFlatBtn').style.display = '';
+  switchTab('details', document.querySelector('.modal-tab'));
+  document.getElementById('mainOverlay').classList.add('open');
+}
+
+function openViewModal(id, e) {
+  if (e) e.stopPropagation();
+  editingId = id;
+  const flat = flats.find(f => f.id === id);
+  document.getElementById('modalTitle').textContent = `Flat ${flat.number} — Details (View Only)`;
+  fillForm(flat); setFormReadonly(true);
+  document.getElementById('saveFlatBtn').style.display = 'none';
+  switchTab('details', document.querySelector('.modal-tab'));
+  document.getElementById('mainOverlay').classList.add('open');
+}
+
+function openHistoryModal(id, e) {
+  if (e) e.stopPropagation();
+  editingId = id;
+  const flat = flats.find(f => f.id === id);
+  document.getElementById('modalTitle').textContent = `Flat ${flat.number} — Tenant History`;
+  fillForm(flat);
+  document.getElementById('saveFlatBtn').style.display = currentUser.role === 'admin' ? '' : 'none';
+  switchTab('history', document.querySelectorAll('.modal-tab')[1]);
+  document.getElementById('mainOverlay').classList.add('open');
+}
+
+function setFormReadonly(ro) {
+  document.querySelectorAll('#tabDetails input, #tabDetails select, #tabDetails textarea').forEach(el => {
+    if (el.type === 'hidden') return;
+    if (el.tagName === 'SELECT') el.disabled = ro;
+    else el.readOnly = ro;
+  });
+  ['rb-owner', 'rb-tenant', 'rb-empty'].forEach(id => {
+    const el = document.getElementById(id);
+    if (ro) el.classList.add('ro-disabled'); else el.classList.remove('ro-disabled');
+  });
+}
+
+function closeModal() { document.getElementById('mainOverlay').classList.remove('open'); editingId = null; }
+
+function clearForm() {
+  ['flatNumber', 'flatFloor', 'flatArea', 'ownerName', 'ownerPhone', 'ownerEmail', 'ownerAadhar', 'ownerAddress',
+    'tenantName', 'tenantPhone', 'tenantEmail', 'tenantAadhar', 'tenantStart', 'tenantEnd', 'tenantRent', 'tenantMembers', 'tenantAddress'
+  ].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  document.getElementById('flatType').value = '2BHK';
+}
+
+function fillForm(flat) {
+  const sv = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+  sv('flatNumber', flat.number); sv('flatFloor', flat.floor); sv('flatArea', flat.area);
+  document.getElementById('flatType').value = flat.type || '2BHK';
+  sv('ownerName', flat.ownerName); sv('ownerPhone', flat.ownerPhone); sv('ownerEmail', flat.ownerEmail);
+  sv('ownerAadhar', flat.ownerAadhar); sv('ownerAddress', flat.ownerAddress);
+  sv('tenantName', flat.tenantName); sv('tenantPhone', flat.tenantPhone); sv('tenantEmail', flat.tenantEmail);
+  sv('tenantAadhar', flat.tenantAadhar); sv('tenantStart', flat.tenantStart); sv('tenantEnd', flat.tenantEnd);
+  sv('tenantRent', flat.tenantRent); sv('tenantMembers', flat.tenantMembers); sv('tenantAddress', flat.tenantAddress);
+  selectStatus(flat.status || 'owner');
+}
+
+function selectStatus(status) {
+  document.getElementById('flatStatus').value = status;
+  ['owner', 'tenant', 'empty'].forEach(s => {
+    const rb = document.getElementById('rb-' + s);
+    rb.className = 'radio-option ' + s + (s === status ? ' selected' : '') + (rb.classList.contains('ro-disabled') ? ' ro-disabled' : '');
+  });
+  document.getElementById('tenantSection').classList.toggle('visible', status === 'tenant');
+}
+
+function switchTab(tab, el) {
+  document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.getElementById('tabDetails').style.display = tab === 'details' ? 'block' : 'none';
+  document.getElementById('tabHistory').style.display = tab === 'history' ? 'block' : 'none';
+  if (tab === 'history' && editingId) renderHistory(editingId);
+}
+
+function renderHistory(id) {
+  const flat = flats.find(f => f.id === id);
+  const list = document.getElementById('historyList');
+  if (!flat || !flat.history || !flat.history.length) { list.innerHTML = '<div class="no-data">No history recorded yet.</div>'; return; }
+  const icons = { owner: '🏠', tenant: '👤', empty: '🔲' };
+  list.innerHTML = [...flat.history].reverse().map(h => `
+    <div class="history-item">
+      <div class="h-icon">${icons[h.type] || '📌'}</div>
+      <div><div class="h-date">${h.date}</div><div class="h-name">${h.name}</div><div class="h-note">${h.note}</div></div>
+      <span class="status-badge ${h.type}" style="margin-left:auto;flex-shrink:0">${h.type}</span>
+    </div>`).join('');
+}
+
+function saveFlat() {
+  const number = document.getElementById('flatNumber').value.trim();
+  const ownerName = document.getElementById('ownerName').value.trim();
+  if (!number) { alert('Please enter a flat number.'); return; }
+  if (!ownerName) { alert('Please enter owner name.'); return; }
+  const status = document.getElementById('flatStatus').value;
+  const fd = {
+    number, floor: document.getElementById('flatFloor').value.trim(),
+    type: document.getElementById('flatType').value, area: document.getElementById('flatArea').value,
+    status, ownerName, ownerPhone: document.getElementById('ownerPhone').value.trim(),
+    ownerEmail: document.getElementById('ownerEmail').value.trim(), ownerAadhar: document.getElementById('ownerAadhar').value.trim(),
+    ownerAddress: document.getElementById('ownerAddress').value.trim(), tenantName: document.getElementById('tenantName').value.trim(),
+    tenantPhone: document.getElementById('tenantPhone').value.trim(), tenantEmail: document.getElementById('tenantEmail').value.trim(),
+    tenantAadhar: document.getElementById('tenantAadhar').value.trim(), tenantStart: document.getElementById('tenantStart').value,
+    tenantEnd: document.getElementById('tenantEnd').value, tenantRent: document.getElementById('tenantRent').value,
+    tenantMembers: document.getElementById('tenantMembers').value, tenantAddress: document.getElementById('tenantAddress').value.trim(),
+  };
+  if (editingId) {
+    const idx = flats.findIndex(f => f.id === editingId);
+    const old = flats[idx];
+    if (old.status !== status) {
+      const today = new Date().toISOString().split('T')[0];
+      fd.history = [...(old.history || []), { date: today, type: status, name: status === 'tenant' ? fd.tenantName || '—' : status === 'owner' ? fd.ownerName : '—', note: statusNote(status, fd) }];
+    } else { fd.history = old.history || []; }
+    flats[idx] = { ...old, ...fd };
+  } else {
+    const today = new Date().toISOString().split('T')[0];
+    fd.id = Date.now();
+    fd.history = [{ date: today, type: status, name: status === 'tenant' ? fd.tenantName || '—' : fd.ownerName, note: statusNote(status, fd) }];
+    flats.push(fd);
+  }
+  saveFlats(); renderFlats(); closeModal();
+}
+
+function statusNote(s, d) {
+  if (s === 'tenant') return `Tenant: ${d.tenantName}${d.tenantRent ? ', ₹' + Number(d.tenantRent).toLocaleString() + '/mo' : ''}${d.tenantStart ? ', from ' + d.tenantStart : ''}`;
+  if (s === 'owner') return `Owner occupied: ${d.ownerName}`;
+  return 'Flat vacant';
+}
+
+function deleteFlat(id, e) {
+  if (e) e.stopPropagation();
+  if (!confirm('Delete this flat? This cannot be undone.')) return;
+  flats = flats.filter(f => f.id !== id); saveFlats(); renderFlats();
+}
+
+/* ===== USER MANAGEMENT ===== */
+function renderUsers() {
+  document.getElementById('usersGrid').innerHTML = users.map(u => `
+    <div class="user-card">
+      <div class="user-card-header">
+        <div class="uc-avatar ${u.role}">${u.displayName.charAt(0).toUpperCase()}</div>
+        <div><div class="uc-name">${u.displayName}</div><span class="uc-role ${u.role}">${u.role === 'admin' ? '🛡️ Admin' : '🏢 Society'}</span></div>
+      </div>
+      <div class="user-card-body">
+        <div class="info-row"><span class="info-icon">🪪</span><div><div class="info-label">User ID</div><div class="info-value">${u.id}</div></div></div>
+      </div>
+      <div class="user-card-footer">
+        <button class="card-btn" onclick="openChangePwd('${u.id}')">🔑 Change Password</button>
+        ${u.id !== 'admin'
+          ? `<button class="card-btn danger" onclick="deleteUser('${u.id}')">🗑️ Delete</button>`
+          : `<button class="card-btn" style="opacity:0.4;cursor:not-allowed" disabled>🔒 Protected</button>`}
+      </div>
+    </div>`).join('');
+}
+
+function openAddUserModal() {
+  document.getElementById('userModalTitle').textContent = 'Add New User';
+  ['uDisplayName', 'uUserId', 'uPassword'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('uRole').value = 'society';
+  document.getElementById('userFormError').style.display = 'none';
+  document.getElementById('userOverlay').classList.add('open');
+}
+
+function closeUserModal() { document.getElementById('userOverlay').classList.remove('open'); }
+
+function saveUser() {
+  const dname = document.getElementById('uDisplayName').value.trim();
+  const uid = document.getElementById('uUserId').value.trim();
+  const pwd = document.getElementById('uPassword').value;
+  const role = document.getElementById('uRole').value;
+  const errEl = document.getElementById('userFormError');
+  if (!dname || !uid || !pwd) { errEl.textContent = 'Please fill all fields.'; errEl.style.display = 'block'; return; }
+  if (users.find(u => u.id === uid)) { errEl.textContent = 'User ID already exists. Choose a different one.'; errEl.style.display = 'block'; return; }
+  users.push({ id: uid, password: pwd, role, displayName: dname });
+  localStorage.setItem('spUsers', JSON.stringify(users));
+  closeUserModal(); renderUsers();
+}
+
+function deleteUser(uid) {
+  if (!confirm('Delete this user?')) return;
+  users = users.filter(u => u.id !== uid);
+  localStorage.setItem('spUsers', JSON.stringify(users));
+  renderUsers();
+}
+
+function openChangePwd(uid) {
+  pwdTargetId = uid;
+  const u = users.find(u => u.id === uid);
+  document.getElementById('pwdUserLabel').textContent = u.displayName + ' (' + u.id + ')';
+  document.getElementById('newPwd').value = '';
+  document.getElementById('confirmPwd').value = '';
+  document.getElementById('pwdError').style.display = 'none';
+  document.getElementById('pwdOverlay').classList.add('open');
+}
+
+function closePwdModal() { document.getElementById('pwdOverlay').classList.remove('open'); }
+
+function savePassword() {
+  const np = document.getElementById('newPwd').value;
+  const cp = document.getElementById('confirmPwd').value;
+  const errEl = document.getElementById('pwdError');
+  if (!np) { errEl.textContent = 'Please enter a new password.'; errEl.style.display = 'block'; return; }
+  if (np !== cp) { errEl.textContent = 'Passwords do not match.'; errEl.style.display = 'block'; return; }
+  const idx = users.findIndex(u => u.id === pwdTargetId);
+  users[idx].password = np;
+  localStorage.setItem('spUsers', JSON.stringify(users));
+  closePwdModal();
+  alert('✅ Password updated successfully!');
+}
+</script>
+</body>
+</html>
